@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  body {
+    font-family: 'Vazirmatn', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.35);
+    border-radius: 9999px;
+  }
+}
+
+.md {
+  line-height: 1.85;
+  font-size: 0.95rem;
+  word-break: break-word;
+}
+
+.md > *:first-child {
+  margin-top: 0;
+}
+
+.md > *:last-child {
+  margin-bottom: 0;
+}
+
+.md p,
+.md ul,
+.md ol,
+.md blockquote,
+.md table {
+  margin: 0.6rem 0;
+}
+
+.md h1,
+.md h2,
+.md h3,
+.md h4 {
+  font-weight: 700;
+  margin: 1rem 0 0.5rem;
+  line-height: 1.5;
+}
+
+.md h1 {
+  font-size: 1.35rem;
+}
+
+.md h2 {
+  font-size: 1.2rem;
+}
+
+.md h3 {
+  font-size: 1.08rem;
+}
+
+.md ul,
+.md ol {
+  padding-inline-start: 1.4rem;
+}
+
+.md ul {
+  list-style: disc;
+}
+
+.md ol {
+  list-style: decimal;
+}
+
+.md li {
+  margin: 0.2rem 0;
+}
+
+.md a {
+  color: #6366f1;
+  text-decoration: underline;
+}
+
+.md blockquote {
+  border-inline-start: 3px solid rgba(148, 163, 184, 0.5);
+  padding-inline-start: 0.8rem;
+  color: #64748b;
+}
+
+.md table {
+  border-collapse: collapse;
+  width: 100%;
+  display: block;
+  overflow-x: auto;
+}
+
+.md th,
+.md td {
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  padding: 0.35rem 0.6rem;
+  text-align: start;
+}
+
+.md th {
+  background: rgba(148, 163, 184, 0.15);
+  font-weight: 600;
+}
+
+.md :not(pre) > code {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.85em;
+  background: rgba(148, 163, 184, 0.18);
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.35rem;
+  direction: ltr;
+  unicode-bidi: embed;
+}
+
+.md img {
+  max-width: 100%;
+  border-radius: 0.75rem;
+}
+
+.md hr {
+  border: 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.35);
+  margin: 1rem 0;
+}

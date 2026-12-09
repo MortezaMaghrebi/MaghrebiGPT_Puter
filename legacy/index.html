@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maghrebi GPT</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
+    
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.6/purify.min.js"></script>
+<style>
+.model-option{overflow-wrap:anywhere}.model-tools{padding:12px 24px;display:flex;gap:8px;flex-wrap:wrap}.model-tools input{flex:1;min-width:140px}.model-tools button{cursor:pointer;padding:6px}.model-modal-header{position:sticky;top:0;background:white;z-index:2} .preview-panel:not(.open){visibility:hidden} .chat-input{max-height:35vh}
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-color: #10a37f;
+            --primary-hover: #0d8c6c;
+            --sidebar-bg: #f7f7f8;
+            --chat-bg: #ffffff;
+            --border-color: #e5e5e5;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --user-message-bg: #f7f7f8;
+            --assistant-message-bg: #ffffff;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --code-bg: #f6f8fa;
+            --code-border: #e1e4e8;
+        }
+
+        body {
+            background-color: var(--chat-bg);
+            color: var(--text-primary);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            border-left: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            transition: transform 0.3s ease;
+            position: relative;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary-color), #1a8fe6);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .new-chat-btn {
+            margin: 16px;
+            padding: 10px 16px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+
+        .new-chat-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .chat-history {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+        }
+
+        .chat-history-item {
+            padding: 10px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 4px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+        }
+
+        .chat-history-item:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .chat-history-item.active {
+            background-color: rgba(16, 163, 127, 0.1);
+            color: var(--primary-color);
+        }
+
+        .sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .user-profile:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            background-color: var(--primary-color);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Main Chat Area */
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-width: 0; /* برای جلوگیری از overflow */
+        }
+
+        .chat-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .model-selector {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            background-color: white;
+            white-space: nowrap;
+        }
+
+        .model-selector:hover {
+            background-color: #f9f9f9;
+        }
+
+        .direction-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            background-color: white;
+            white-space: nowrap;
+        }
+        
+        .direction-toggle:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 4px;
+            color: var(--text-primary);
+        }
+        
+        .mobile-menu-btn:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 60px;
+        }
+        
+        .message {
+            display: flex;
+            gap: 16px;
+            max-width: 100%;
+        }
+        
+        .message[data-direction="ltr"] {
+            direction: ltr;
+        }
+        
+        .message[data-direction="ltr"] .message-content {
+            text-align: left;
+        }
+        
+        .message[data-direction="ltr"] .message-content ul,
+        .message[data-direction="ltr"] .message-content ol {
+            padding-left: 2em;
+            padding-right: 0;
+        }
+        
+        .message[data-direction="ltr"] .message-content table th,
+        .message[data-direction="ltr"] .message-content table td {
+            text-align: left;
+        }
+        
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        .user .message-avatar {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .assistant .message-avatar {
+            background-color: #e5e5e5;
+            color: var(--text-primary);
+        }
+        
+        .message-content {
+            flex: 1;
+            padding-top: 4px;
+            line-height: 1.6;
+            position: relative;
+            min-width: 0; /* برای جلوگیری از overflow */
+        }
+        
+        .user .message-content {
+            background-color: var(--user-message-bg);
+            padding: 16px;
+            border-radius: 8px;
+            border-top-right-radius: 0;
+            word-wrap: break-word;
+            white-space: normal;
+        }
+        
+        .assistant .message-content {
+            background-color: var(--assistant-message-bg);
+            padding: 16px;
+            border-radius: 8px;
+            border-top-left-radius: 0;
+            border: 1px solid var(--border-color);
+            word-wrap: break-word;
+        }
+        
+        /* Message Actions */
+        .message-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            opacity: 1;
+            position: absolute;
+            bottom: -35px;
+            left: 0;
+            right: 0;
+            justify-content: flex-end;
+            padding: 4px 0;
+        }
+        
+        .message-action-btn {
+            background: white;
+            border: 0px solid var(--border-color);
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 13px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s;
+            box-shadow: 0 0px 0px rgba(0, 0, 0, 0.1);
+        }
+        
+        .message-action-btn:hover {
+            background-color: white;
+            color: var(--text-primary);
+            border-color: white;
+        }
+        
+        /* Code Block Actions */
+        .code-block-wrapper {
+            position: relative;
+        }
+        
+        .code-block-actions {
+            position: absolute;
+            top: 5px;
+            left: 8px;
+            display: flex;
+            gap: 4px;
+            opacity: 1;
+            flex-wrap: wrap;
+        }
+        
+        .code-action-btn {
+            background: var(--code-bg);
+            border: 0px solid var(--border-color);
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 12px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s;
+            box-shadow: 0 0px 0px rgba(0, 0, 0, 0.1);
+        }
+        
+        .code-action-btn:hover {
+            background-color: white;
+            color: var(--text-primary);
+            border-color: white;
+        }
+        
+        /* Code Language Label */
+        .code-language-label {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: var(--code-bg);
+            color: black;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 3px;
+            text-transform: uppercase;
+            z-index: 1;
+            pointer-events: none;
+            font-family: 'Courier New', monospace;
+        }
+        
+        /* Preview Button */
+        .code-preview-btn {
+            background: #10a37f;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-left: 4px;
+            transition: all 0.2s;
+        }
+        
+        .code-preview-btn:hover {
+            background: #0d8c6c;
+        }
+        
+        /* Preview Container */
+        .code-preview-container {
+            margin-top: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        
+        .code-preview-iframe {
+            width: 100%;
+            height: 300px;
+            border: none;
+            background: white;
+            transition: height 0.2s ease;
+        }
+
+        /* Markdown Styling */
+        .message-content h1, 
+        .message-content h2, 
+        .message-content h3, 
+        .message-content h4 {
+            margin: 1.2em 0 0.6em 0;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+        
+        .message-content h1 {
+            font-size: 1.5em;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.3em;
+        }
+        
+        .message-content h2 {
+            font-size: 1.3em;
+        }
+        
+        .message-content h3 {
+            font-size: 1.1em;
+        }
+        
+        .message-content p {
+            margin-bottom: 1em;
+        }
+        
+        .message-content ul, 
+        .message-content ol {
+            margin: 0.5em 0;
+            padding-right: 2em;
+        }
+        
+        .message-content li {
+            margin-bottom: 0.3em;
+        }
+        
+        .message-content blockquote {
+            border-right: 4px solid var(--primary-color);
+            background-color: var(--sidebar-bg);
+            padding: 0.8em 1em;
+            margin: 1em 0;
+            border-radius: 4px;
+        }
+        
+        .message-content table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 1em 0;
+            font-size: 0.9em;
+            overflow-x: auto;
+            display: block;
+        }
+        
+        .message-content th, 
+        .message-content td {
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+            text-align: right;
+        }
+        
+        .message-content th {
+            background-color: var(--sidebar-bg);
+            font-weight: 600;
+        }
+        
+        .message-content tr:nth-child(even) {
+            background-color: var(--sidebar-bg);
+        }
+        
+        /* استایل‌های کد - همیشه LTR */
+        .message-content code {
+            background-color: var(--code-bg);
+            border: 1px solid var(--code-border);
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            direction: ltr;
+            text-align: left;
+        }
+        
+        .message-content pre {
+            background-color: var(--code-bg);
+            border: 1px solid var(--code-border);
+            border-radius: 6px;
+            padding: 40px 10px 10px 10px;
+            overflow-x: auto;
+            margin: 1em 0;
+            direction: ltr;
+            text-align: left;
+            position: relative;
+        }
+        
+        .message-content pre code {
+            background: none;
+            border: none;
+            padding: 0;
+            direction: ltr;
+            text-align: left;
+        }
+        
+        /* اطمینان از LTR بودن کد در تمام حالات */
+        .message[data-direction="rtl"] .message-content code,
+        .message[data-direction="rtl"] .message-content pre,
+        .message[data-direction="rtl"] .message-content pre code,
+        .message[data-direction="ltr"] .message-content code,
+        .message[data-direction="ltr"] .message-content pre,
+        .message[data-direction="ltr"] .message-content pre code {
+            direction: ltr;
+            text-align: left;
+        }
+        
+        /* استایل اضافی برای بهتر شدن نمایش متن */
+        .user .message-content {
+            white-space: normal;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+        
+        .assistant .message-content {
+            white-space: normal;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+        
+        /* حذف margin اضافی از اولین و آخرین المنت */
+        .message-content > *:first-child {
+            margin-top: 0;
+        }
+        
+        .message-content > *:last-child {
+            margin-bottom: 0;
+        }
+
+        .chat-input-container {
+            padding: 24px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .chat-input-wrapper {
+            max-width: 768px;
+            margin: 0 auto;
+            position: relative;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .chat-input {
+            width: 100%;
+            min-height: 56px;
+            padding: 16px 48px 16px 16px;
+            border: none;
+            border-radius: 12px;
+            resize: none;
+            font-size: 16px;
+            line-height: 1.5;
+            outline: none;
+        }
+
+        .send-button {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-button:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+            color: var(--primary-color);
+        }
+
+        .send-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            padding: 8px 0;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--text-secondary);
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Model Selection Modal */
+        .model-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .model-modal-content {
+            background-color: white;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .model-modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .model-modal-body {
+            padding: 24px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 16px;
+        }
+
+        .model-option {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .model-option:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(16, 163, 127, 0.05);
+        }
+
+        .model-option.active {
+            border-color: var(--primary-color);
+            background-color: rgba(16, 163, 127, 0.1);
+        }
+
+        .model-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .model-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .model-info {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            width: 32px;
+            height: 32px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-modal:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        /* API Key Input */
+        .api-key-container {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .api-key-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .api-key-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        /* Preview Panel - سمت راست */
+        .preview-panel {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100vh;
+            background: white;
+            border-left: 1px solid var(--border-color);
+            box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            transition: right 0.3s ease;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        
+        .preview-panel.open {
+            right: 0;
+        }
+        
+        .preview-header {
+            padding: 12px 16px;
+            background: var(--primary-color);
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .close-preview-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+        
+        .close-preview-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .preview-resizer {
+            width: 100%;
+            height: 4px;
+            background: #e5e5e5;
+            cursor: ns-resize;
+        }
+        
+        .preview-content {
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        #preview-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: white;
+        }
+
+        /* Handle برای تغییر اندازه */
+        .preview-resize-handle {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 10px;
+            height: 100%;
+            background: transparent;
+            cursor: ew-resize;
+            z-index: 1001;
+            transition: background 0.2s;
+            margin-left: -5px;
+        }
+        
+        .preview-resize-handle:hover,
+        .preview-panel.resizing .preview-resize-handle {
+            background: var(--primary-color);
+        }
+        
+        /* Overlay برای موبایل */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 99;
+        }
+        
+        .sidebar-overlay.active {
+            display: block;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                top: 0;
+                right: 0;
+                bottom: 0;
+                width: 280px;
+                transform: translateX(100%);
+                z-index: 100;
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .chat-header {
+                padding: 12px 16px;
+            }
+            
+            .header-controls {
+                gap: 8px;
+            }
+            
+            .model-selector, .direction-toggle {
+                font-size: 13px;
+                padding: 6px 10px;
+            }
+            
+            .chat-messages {
+                padding: 16px;
+                gap: 40px;
+            }
+            
+            .message {
+                gap: 12px;
+            }
+            
+            .message-avatar {
+                width: 28px;
+                height: 28px;
+                font-size: 12px;
+            }
+            
+            .message-content {
+                padding: 12px;
+                font-size: 14px;
+            }
+            
+            .chat-input-container {
+                padding: 16px;
+            }
+            
+            .model-modal-body {
+                grid-template-columns: 1fr;
+                padding: 16px;
+            }
+            
+            .model-modal-header {
+                padding: 16px;
+            }
+            
+            .preview-panel {
+                width: 100%;
+                right: -100%;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .chat-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            
+            .header-controls {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .message {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .user .message-content {
+                border-top-right-radius: 8px;
+            }
+            
+            .assistant .message-content {
+                border-top-left-radius: 8px;
+            }
+            
+            .message-actions {
+                position: static;
+                margin-top: 12px;
+                justify-content: flex-start;
+            }
+            
+            .code-block-actions {
+                position: static;
+                margin-bottom: 8px;
+                justify-content: flex-start;
+            }
+            
+            .code-language-label {
+                position: static;
+                display: inline-block;
+                margin-bottom: 8px;
+            }
+            
+            .message-content pre {
+                padding: 16px 10px 10px 10px;
+            }
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Overlay for Mobile -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+    
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">MG</div>
+            <div>Maghrebi GPT</div>
+        </div>
+        
+        <button class="new-chat-btn" id="new-chat-btn">
+            <i class="fas fa-plus"></i>
+            چت جدید
+        </button>
+        
+        <div class="api-key-container"><label for="puter-token">Puter API Token</label><input id="puter-token" class="api-key-input" type="password" autocomplete="off" placeholder="توکن را وارد کنید" dir="ltr"><small>فقط در حافظه این صفحه</small><br><label for="max-tokens">حداکثر توکن خروجی</label><input id="max-tokens" class="api-key-input" type="number" min="1" max="262144" value="4096"><small id="usage-info" dir="ltr"></small></div><div class="chat-history" id="chat-history">
+            <!-- تاریخچه چت ها به صورت داینامیک ساخته می شود -->
+        </div>
+        
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar">ش</div>
+                <div class="user-info">
+                    <div class="user-name">شما</div>
+                    <div class="user-plan">Puter API</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Chat Area -->
+    <div class="chat-container">
+        <div class="chat-header">
+            <button class="mobile-menu-btn" id="mobile-menu-btn">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="header-controls">
+                <div class="model-selector" id="model-selector">
+                    <i class="fas fa-robot"></i>
+                    <span>GPT-4o-mini</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="direction-toggle" id="direction-toggle">
+                    <i class="fas fa-text-width"></i>
+                    <span>راست‌چین</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chat-messages" id="chat-messages">
+            <div class="message assistant" data-direction="rtl">
+                <div class="message-avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="message-content">
+                    سلام! به Maghrebi GPT خوش آمدید. من یک دستیار هوش مصنوعی هستم که با Puter API کار می‌کنم. چگونه می‌توانم به شما کمک کنم؟
+                </div>
+            </div>
+        </div>
+        
+        <div class="typing-indicator" id="typing-indicator">
+            <div class="typing-dots">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+            <span>Maghrebi GPT در حال تایپ است</span>
+        </div>
+        
+        <div class="chat-input-container">
+            <div class="chat-input-wrapper">
+                <textarea class="chat-input" id="chat-input" placeholder="پیامی به Maghrebi GPT بنویسید..." rows="1"></textarea>
+                <button class="send-button" id="send-button">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Model Selection Modal -->
+    <div class="model-modal" id="model-modal">
+        <div class="model-modal-content">
+            <div class="model-modal-header">
+                <h2>انتخاب مدل</h2>
+                <button class="close-modal" id="close-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="model-tools"><input class="api-key-input" id="model-search" placeholder="جستجوی مدل یا ارائه‌دهنده"><button id="refresh-models">به‌روزرسانی</button><button id="custom-model">شناسه دلخواه</button><span id="model-status"></span></div>
+            <div class="model-modal-body" id="model-list"></div>
+        </div></div>
+
+    <div class="preview-panel" id="preview-panel">
+        <div class="preview-resize-handle" id="preview-resize-handle"></div>
+        <div class="preview-header">
+            <span>پیش‌نمایش</span>
+            <button class="close-preview-btn" id="close-preview-btn">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="preview-content">
+            <iframe id="preview-iframe" sandbox="allow-scripts"></iframe>
+        </div>
+    </div>
+    
+    <script>
+        class MaghrebiGPT {
+            constructor() {
+                this.currentModel = 'gpt-4o-mini';
+                this.chatHistory = [];
+                this.conversations = [];
+                this.currentConversationId = this.generateId();
+                this.textDirection = 'rtl'; // پیش‌فرض راست‌چین
+                this.initializeEventListeners();
+                this.setupPreviewResize();
+                this.updateModelSelector();
+                this.loadConversations();
+                this.renderConversationHistory();
+                this.updateDirectionToggle();
+                
+                // تنظیمات Markdown
+                if(window.marked && window.hljs) marked.setOptions({
+                    highlight: function(code, lang) {
+                        if (lang && hljs.getLanguage(lang)) {
+                            return hljs.highlight(code, { language: lang }).value;
+                        }
+                        return hljs.highlightAuto(code).value;
+                    }, 
+                    breaks: true,
+                    gfm: true
+                });
+                
+                
+                this.models = [{"id": "gpt-4o-mini", "name": "gpt-4o-mini"}, {"id": "gpt-4o", "name": "gpt-4o"}, {"id": "gpt-5.4-nano", "name": "gpt-5.4-nano"}, {"id": "gpt-5.4-mini", "name": "gpt-5.4-mini"}, {"id": "gpt-5.4", "name": "gpt-5.4"}, {"id": "gpt-6-luna", "name": "gpt-6-luna"}, {"id": "o3", "name": "o3"}, {"id": "o4-mini", "name": "o4-mini"}, {"id": "minimax/minimax-m4", "name": "minimax/minimax-m4"}, {"id": "minimax/minimax-m3", "name": "minimax/minimax-m3"}, {"id": "minimax/minimax-m3.1-flash", "name": "minimax/minimax-m3.1-flash"}, {"id": "minimax/minimax-m2.7", "name": "minimax/minimax-m2.7"}, {"id": "minimax/minimax-m2.5", "name": "minimax/minimax-m2.5"}, {"id": "claude-opus-4-8", "name": "claude-opus-4-8"}, {"id": "claude-sonnet-5", "name": "claude-sonnet-5"}, {"id": "claude-haiku-4-5", "name": "claude-haiku-4-5"}, {"id": "claude-sonnet-4-6", "name": "claude-sonnet-4-6"}, {"id": "gemini-2.5-pro", "name": "gemini-2.5-pro"}, {"id": "gemini-2.5-flash", "name": "gemini-2.5-flash"}, {"id": "gemini-3-pro-preview", "name": "gemini-3-pro-preview"}, {"id": "gemini-3-flash-preview", "name": "gemini-3-flash-preview"}, {"id": "deepseek/deepseek-chat", "name": "deepseek/deepseek-chat"}, {"id": "deepseek/deepseek-r1", "name": "deepseek/deepseek-r1"}, {"id": "deepseek/deepseek-v3.2", "name": "deepseek/deepseek-v3.2"}, {"id": "x-ai/grok-4", "name": "x-ai/grok-4"}, {"id": "x-ai/grok-4-fast", "name": "x-ai/grok-4-fast"}, {"id": "qwen/qwen3-32b", "name": "qwen/qwen3-32b"}, {"id": "qwen/qwen3-coder", "name": "qwen/qwen3-coder"}, {"id": "moonshotai/kimi-k2", "name": "moonshotai/kimi-k2"}, {"id": "moonshotai/kimi-k2.5", "name": "moonshotai/kimi-k2.5"}, {"id": "mistralai/mistral-large", "name": "mistralai/mistral-large"}, {"id": "meta-llama/llama-3.3-70b-instruct", "name": "meta-llama/llama-3.3-70b-instruct"}, {"id": "openai/gpt-oss-120b", "name": "openai/gpt-oss-120b"}, {"id": "openai/gpt-oss-20b", "name": "openai/gpt-oss-20b"}, {"id": "z-ai/glm-5", "name": "z-ai/glm-5"}];
+                this.renderModels();
+                document.getElementById('model-search').oninput = () => this.renderModels();
+                document.getElementById('refresh-models').onclick = () => this.refreshModels();
+                document.getElementById('custom-model').onclick = () => { const id=prompt('Model ID'); if(id && id.trim()){this.setActiveModel(id.trim());document.getElementById('model-modal').style.display='none';} };
+                document.getElementById('puter-token').addEventListener('change',()=>this.refreshModels());
+                this.refreshModels();
+            }
+
+            async refreshModels(){
+                const status=document.getElementById('model-status');
+                status.textContent='در حال دریافت مدل‌ها...';
+                try {
+                    const token=document.getElementById('puter-token').value.trim(); const res=await fetch('/api/models',{headers:token?{Authorization:'Bearer '+token}:{}}); const payload=await res.json(); if(!res.ok) throw Error(payload.message); const models=payload.models;
+                    if(!Array.isArray(models)||!models.length) throw Error('Empty catalog');
+                    this.models=models; this.renderModels(); this.updateModelSelector();
+                    status.textContent=models.length+' مدل';
+                } catch(e){status.textContent='فهرست آنلاین ناموفق؛ '+this.models.length+' مدل پیشنهادی (تأیید نشده). '+e.message;}
+            }
+            renderModels(){
+                const q=document.getElementById('model-search').value.toLowerCase();
+                const list=document.getElementById('model-list');list.replaceChildren();
+                for(const m of this.models){
+                    const id=m.puterId||m.id;if(!id)continue;
+                    if(![id,m.name,m.provider,...(Array.isArray(m.aliases)?m.aliases:[])].join(' ').toLowerCase().includes(q))continue;
+                    const el=document.createElement('div');el.className='model-option'+(id===this.currentModel?' active':'');
+                    const name=document.createElement('div');name.className='model-name';name.textContent=m.name||id;
+                    const info=document.createElement('div');info.className='model-info';info.dir='ltr';info.textContent=id+(m.context?' | Context: '+m.context:'');
+                    el.append(name,info);el.onclick=()=>{this.setActiveModel(id);document.getElementById('model-modal').style.display='none';};list.append(el);
+                }
+            }
+
+            generateId() {
+                return Date.now().toString();
+            }
+
+            initializeEventListeners() {
+                // دکمه چت جدید
+                document.getElementById('new-chat-btn').addEventListener('click', () => {
+                    this.newChat();
+                });
+
+                // دکمه تغییر جهت متن
+                document.getElementById('direction-toggle').addEventListener('click', () => {
+                    this.toggleTextDirection();
+                });
+
+                // مدل سلکتور
+                document.getElementById('model-selector').addEventListener('click', () => {
+                    document.getElementById('model-modal').style.display = 'flex';
+                });
+
+                // بستن مودال
+                document.getElementById('close-modal').addEventListener('click', () => {
+                    document.getElementById('model-modal').style.display = 'none';
+                });
+
+                // انتخاب مدل
+                document.querySelectorAll('.model-option').forEach(option => {
+                    option.addEventListener('click', () => {
+                        this.setActiveModel(option.dataset.model);
+                        document.getElementById('model-modal').style.display = 'none';
+                    });
+                });
+
+                // دکمه ارسال
+                document.getElementById('send-button').addEventListener('click', () => {
+                    this.sendMessage();
+                });
+
+                // اینتر برای ارسال
+                document.getElementById('chat-input').addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        this.sendMessage();
+                    }
+                });
+
+                // اتو ریزایز textarea
+                document.getElementById('chat-input').addEventListener('input', function() {
+                    this.style.height = 'auto';
+                    this.style.height = (this.scrollHeight) + 'px';
+                });
+
+                // فokus خودکار روی اینپوت
+                document.getElementById('chat-input').focus();
+                
+				document.getElementById('close-preview-btn').addEventListener('click', (e) => {
+					e.preventDefault();
+					e.stopPropagation();
+					
+					const panel = document.getElementById('preview-panel');
+					const iframe = document.getElementById('preview-iframe');
+					
+					// 1. حذف کلاس open
+					panel.classList.remove('open');
+					
+					// 2. بازگرداندن عرض به مقدار اولیه
+					panel.style.width = '400px'; // یا 'auto' اگر می‌خواهید ریست کامل شود
+					
+					// 3. پاک کردن محتوای iframe
+					iframe.src = 'about:blank';
+					
+					console.log('Preview panel closed and reset.');
+				});
+                
+                // منوی موبایل
+                document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                    this.toggleMobileSidebar();
+                });
+                
+                // بستن سایدبار موبایل با کلیک روی overlay
+                document.getElementById('sidebar-overlay').addEventListener('click', () => {
+                    this.toggleMobileSidebar(false);
+                });
+                
+                // بستن سایدبار موبایل با کلیک روی لینک‌ها
+                document.getElementById('chat-history').addEventListener('click', (e) => {
+                    if (e.target.closest('.chat-history-item')) {
+                        this.toggleMobileSidebar(false);
+                    }
+                });
+            }
+            
+            toggleMobileSidebar(show) {
+                const sidebar = document.getElementById('sidebar');
+                const overlay = document.getElementById('sidebar-overlay');
+                
+                if (show === undefined) {
+                    // toggle
+                    sidebar.classList.toggle('open');
+                    overlay.classList.toggle('active');
+                } else {
+                    // set specific state
+                    if (show) {
+                        sidebar.classList.add('open');
+                        overlay.classList.add('active');
+                    } else {
+                        sidebar.classList.remove('open');
+                        overlay.classList.remove('active');
+                    }
+                }
+            }
+
+            toggleTextDirection() {
+                this.textDirection = this.textDirection === 'rtl' ? 'ltr' : 'rtl';
+                this.updateDirectionToggle();
+                
+                // به‌روزرسانی جهت متن در تمام پیام‌ها
+                document.querySelectorAll('.message.assistant').forEach(message => {
+                    message.setAttribute('data-direction', this.textDirection);
+                });
+            }
+
+            updateDirectionToggle() {
+                const toggle = document.getElementById('direction-toggle');
+                const icon = toggle.querySelector('i');
+                const text = toggle.querySelector('span');
+                
+                if (this.textDirection === 'rtl') {
+                    icon.className = 'fas fa-align-right';
+                    text.textContent = 'راست‌چین';
+                } else {
+                    icon.className = 'fas fa-align-left';
+                    text.textContent = 'چپ‌چین';
+                }
+            }
+
+            newChat() {
+                if(this.busy)return;
+                // ذخیره مکالمه فعلی اگر پیامی دارد
+                if (this.chatHistory.length > 1) {
+                    this.saveCurrentConversation();
+                }
+                
+                // شروع مکالمه جدید
+                this.currentConversationId = this.generateId();
+                this.chatHistory = [];
+                document.getElementById('chat-messages').innerHTML = `
+                    <div class="message assistant" data-direction="${this.textDirection}">
+                        <div class="message-avatar">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="message-content">
+                            سلام! به Maghrebi GPT خوش آمدید. من یک دستیار هوش مصنوعی هستم که با Puter API کار می‌کنم. چگونه می‌توانم به شما کمک کنم؟
+                        </div>
+                    </div>
+                `;
+                
+                this.renderConversationHistory();
+                document.getElementById('chat-input').focus();
+                
+                // بستن سایدبار در موبایل
+                this.toggleMobileSidebar(false);
+            }
+
+            saveCurrentConversation() {
+                if (this.chatHistory.length > 1) {
+                    const firstUserMessage = this.chatHistory.find(msg => msg.role === 'user');
+                    const title = firstUserMessage ? this.trimSpaces(firstUserMessage.content).substring(0, 30) + '...' : 'مکالمه جدید';
+                    
+                    const conversation = {
+                        id: this.currentConversationId,
+                        title: title,
+                        messages: [...this.chatHistory],
+                        timestamp: new Date().toISOString(),
+                        direction: this.textDirection
+                    };
+                    
+                    // حذف اگر از قبل وجود دارد
+                    this.conversations = this.conversations.filter(conv => conv.id !== this.currentConversationId);
+                    this.conversations.unshift(conversation);
+                    
+                    // ذخیره در localStorage
+                    localStorage.setItem('maghrebiPuter_conversations', JSON.stringify(this.conversations));
+                }
+            }
+
+            trimSpaces(text) {
+                return text.trim().replace(/\s+/g, ' ');
+            }
+
+            loadConversations() {
+                const saved = localStorage.getItem('maghrebiPuter_conversations');
+                if (saved) {
+                    this.conversations = JSON.parse(saved);
+                }
+            }
+
+            renderConversationHistory() {
+                const historyContainer = document.getElementById('chat-history');
+                historyContainer.innerHTML = '';
+                
+                this.conversations.forEach(conv => {
+                    const item = document.createElement('div');
+                    item.className = 'chat-history-item';
+                    if (conv.id === this.currentConversationId) {
+                        item.classList.add('active');
+                    }
+                    item.innerHTML = `
+                        <i class="fas fa-message"></i>
+                        <span></span>
+                    `;
+                    item.querySelector("span").textContent=conv.title;
+                    item.addEventListener('click', () => {
+                        this.loadConversation(conv.id);
+                    });
+                    historyContainer.appendChild(item);
+                });
+            }
+
+            loadConversation(conversationId) {
+                if(this.busy)return;
+                const conversation = this.conversations.find(conv => conv.id === conversationId);
+                if (conversation) {
+                    this.saveCurrentConversation();
+                    this.currentConversationId = conversationId;
+                    this.chatHistory = conversation.messages;
+                    this.textDirection = conversation.direction || 'rtl';
+                    this.updateDirectionToggle();
+                    
+                    // رندر مجدد مکالمه
+                    const messagesContainer = document.getElementById('chat-messages');
+                    messagesContainer.innerHTML = '';
+                    
+                    this.chatHistory.forEach(msg => {
+                        this.addMessageToUI(msg.role, msg.content, true);
+                    });
+                    
+                    this.renderConversationHistory();
+                    this.scrollToBottom();
+                }
+            }
+
+            setActiveModel(id){this.currentModel=id;this.updateModelSelector();this.renderModels();}
+            updateModelSelector(){const m=(this.models||[]).find(m=>(m.puterId||m.id)===this.currentModel);document.querySelector('#model-selector span').textContent=m?.name||this.currentModel;}
+            async sendMessage(){
+                if(this.busy)return;
+                const input=document.getElementById('chat-input');const message=input.value.trim();
+                const token=document.getElementById('puter-token').value.trim();
+                if(!message)return;if(!token){alert('توکن Puter را وارد کنید');return;}
+                this.busy=true;document.getElementById('send-button').disabled=true;
+                this.addMessageToUI('user',message);this.chatHistory.push({role:'user',content:message});input.value='';input.style.height='auto';this.showTyping();
+                const model=this.currentModel;const start=performance.now();
+                try{
+                    const m=this.models.find(m=>(m.puterId||m.id)===model);
+                    const max=Math.min(262144,Number(m?.max_tokens)||262144,Math.max(1,Math.floor(Number(document.getElementById('max-tokens').value)||4096)));
+                    const response=await fetch('/api/chat',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({interface:'puter-chat-completion',driver:'ai-chat',method:'complete',args:{model,max_tokens:max,messages:this.chatHistory.map(({role,content})=>({role,content})),stream:false}})});
+                    const data=await response.json();if(!response.ok||!data.success)throw Error(data.error?.message||data.message||data.error||('HTTP '+response.status));
+                    const r=data.result;let content=r?.message?.content;
+                    if(Array.isArray(content))content=content.map(x=>x.text||'').join('');
+                    if(typeof content!=='string'||!content.trim())throw Error('پاسخ متنی خالی یا نامعتبر');
+                    this.addMessageToUI('assistant',content);this.chatHistory.push({role:'assistant',content});
+                    const u=r.usageDetails||{},c=r.usage?.usd_cents;
+                    document.getElementById('usage-info').textContent=`${data.metadata?.providerUsed||model} | ${((performance.now()-start)/1000).toFixed(2)} s | In: ${u.inputTokens??'?'} / Out: ${u.outputTokens??'?'} | ${typeof c==='number'?'$'+(c/100).toFixed(8):'Cost: ?'}`;
+                }catch(e){this.chatHistory.pop();this.addMessageToUI('assistant','خطا: '+e.message);input.value=message;}
+                finally{this.hideTyping();this.busy=false;document.getElementById('send-button').disabled=false;this.saveCurrentConversation();this.renderConversationHistory();}
+            }
+
+            addMessageToUI(role, content, renderMarkdown = true) {
+                const messagesContainer = document.getElementById('chat-messages');
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${role}`;
+                
+                if (role === 'assistant') {
+                    messageDiv.setAttribute('data-direction', this.textDirection);
+                }
+                
+                const avatarIcon = role === 'user' ? 'fas fa-user' : 'fas fa-robot';
+
+                const messageContent = window.DOMPurify && window.marked ? DOMPurify.sanitize(marked.parse(content)) : content.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+                messageDiv.innerHTML = `
+                    <div class="message-avatar">
+                        <i class="${avatarIcon}"></i>
+                    </div>
+                    <div class="message-content">
+                        ${messageContent}
+                        <div class="message-actions">
+                            ${role === 'user' ? 
+                                `<button class="message-action-btn" data-action="resend">
+                                    <i class="fas fa-redo"></i>
+                                    دوباره بپرس
+                                </button>` : 
+                                ''
+                            }
+                            <button class="message-action-btn" data-action="copy">
+                                <i class="fas fa-copy"></i>
+                                کپی
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                messagesContainer.appendChild(messageDiv);
+                this.scrollToBottom();
+                
+                // اضافه کردن دکمه‌های کپی و دانلود برای بلوک‌های کد
+                if (renderMarkdown) {
+                    setTimeout(() => {
+                        const self = this; // برای دسترسی به this در onclick
+                
+                        messageDiv.querySelectorAll('pre').forEach((preBlock) => {
+                            // ایجاد wrapper و actions
+                            const wrapper = document.createElement('div');
+                            wrapper.className = 'code-block-wrapper';
+                
+                            const actions = document.createElement('div');
+                            actions.className = 'code-block-actions';
+                            actions.innerHTML = `
+                                <button class="code-action-btn" data-action="copy-code">
+                                    <i class="fas fa-copy"></i> کپی
+                                </button>
+                                <button class="code-action-btn" data-action="download-code">
+                                    <i class="fas fa-download"></i> دانلود
+                                </button>
+                            `;
+                
+                            // قرار دادن pre داخل wrapper
+                            preBlock.parentNode.insertBefore(wrapper, preBlock);
+                            wrapper.appendChild(preBlock);
+                            wrapper.appendChild(actions);
+                
+                            // پیدا کردن code داخل pre
+                            const codeBlock = preBlock.querySelector('code');
+                            if (!codeBlock) return;
+                
+                            // --- نمایش زبان کد ---
+                            const languageMatch = codeBlock.className.match(/language-(\w+)/);
+                            if (languageMatch && !preBlock.querySelector('.code-language-label')) {
+                                const language = languageMatch[1].toUpperCase();
+                                const label = document.createElement('div');
+                                label.className = 'code-language-label';
+                                label.textContent = language;
+                                preBlock.style.position = 'relative';
+                                preBlock.insertBefore(label, preBlock.firstChild);
+                            }
+                
+                            // --- دکمه Preview برای HTML ---
+                            const isHTML = codeBlock.classList.contains('language-html') || codeBlock.classList.contains('language-xml');
+                            const codeText = codeBlock.textContent.trim();
+                            const isFullHTML =  codeText.match(/^<!DOCTYPE html>|^<html|^<div|^<body/i);
+                
+                            if (isHTML && isFullHTML) {
+                                const previewBtn = document.createElement('button');
+                                previewBtn.className = 'code-action-btn code-preview-btn';
+                                previewBtn.innerHTML = '<i class="fas fa-eye"></i> Preview';
+                                previewBtn.onclick = (e) => {
+                                    e.stopPropagation();
+                                    self.showHTMLPreview(codeText);
+                                };
+                                actions.appendChild(previewBtn);
+                            }
+                
+                            // highlight کد
+                            if(window.hljs) hljs.highlightElement(codeBlock);
+                        });
+                
+                        // اضافه کردن event listenerها
+                        this.addActionEventListeners(messageDiv);
+                    }, 100);
+                } else {
+                    this.addActionEventListeners(messageDiv);
+                }
+            }
+
+            addActionEventListeners(messageDiv) {
+                // دکمه کپی پیام
+                const copyBtn = messageDiv.querySelector('[data-action="copy"]');
+                if (copyBtn) {
+                    copyBtn.addEventListener('click', () => {
+                        const messageContent = messageDiv.querySelector('.message-content');
+                        const textToCopy = messageContent.cloneNode(true);
+                        
+                        // حذف دکمه‌های عملیات از متن کپی شده
+                        const actions = textToCopy.querySelector('.message-actions');
+                        if (actions) actions.remove();
+                        
+                        // کپی متن خالص
+                        const plainText = textToCopy.textContent || textToCopy.innerText;
+                        this.copyToClipboard(plainText);
+                        
+                        // نمایش بازخورد
+                        this.showCopyFeedback(copyBtn);
+                    });
+                }
+                
+                // دکمه دوباره ارسال (برای پیام‌های کاربر)
+                const resendBtn = messageDiv.querySelector('[data-action="resend"]');
+                if (resendBtn) {
+                    resendBtn.addEventListener('click', () => {
+                        const messageContent = messageDiv.querySelector('.message-content');
+                        const textToResend = messageContent.textContent || messageContent.innerText;
+                        
+                        // حذف دکمه‌های عملیات از متن
+                        const textWithoutActions = textToResend.replace(/دوباره بپرس.*کپی/, '').trim();
+                        
+                        // ارسال مجدد پیام
+                        document.getElementById('chat-input').value = textWithoutActions;
+                        document.getElementById('send-button').click();
+                    });
+                }
+                
+                // دکمه‌های کپی و دانلود کد
+                const copyCodeBtns = messageDiv.querySelectorAll('[data-action="copy-code"]');
+                copyCodeBtns.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const codeBlock = btn.closest('.code-block-wrapper').querySelector('code');
+                        const codeText = codeBlock.textContent || codeBlock.innerText;
+                        this.copyToClipboard(codeText);
+                        
+                        // نمایش بازخورد
+                        this.showCopyFeedback(btn);
+                    });
+                });
+                
+                const downloadCodeBtns = messageDiv.querySelectorAll('[data-action="download-code"]');
+                downloadCodeBtns.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const codeBlock = btn.closest('.code-block-wrapper').querySelector('code');
+                        const codeText = codeBlock.textContent || codeBlock.innerText;
+                        const language = codeBlock.className.split('-')[1] || 'txt';
+                        this.downloadCode(codeText, language);
+                    });
+                });
+            }
+
+            copyToClipboard(text) {
+                navigator.clipboard.writeText(text).then(() => {
+                    console.log('متن با موفقیت کپی شد');
+                }).catch(err => {
+                    console.error('خطا در کپی کردن متن: ', err);
+                    // روش جایگزین برای مرورگرهای قدیمی
+                    const textArea = document.createElement('textarea');
+                    textArea.value = text;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                });
+            }
+
+            showCopyFeedback(button) {
+                const originalHTML = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-check"></i> کپی شد!';
+                button.style.color = 'var(--primary-color)';
+                
+                setTimeout(() => {
+                    button.innerHTML = originalHTML;
+                    button.style.color = '';
+                }, 2000);
+            }
+
+            downloadCode(codeText, language) {
+                const blob = new Blob([codeText], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `code.${language}`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            showTyping() {
+                document.getElementById('typing-indicator').style.display = 'flex';
+                this.scrollToBottom();
+            }
+
+            hideTyping() {
+                document.getElementById('typing-indicator').style.display = 'none';
+            }
+
+            scrollToBottom() {
+                const messagesContainer = document.getElementById('chat-messages');
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+            
+			showHTMLPreview(htmlCode) {
+				const panel = document.getElementById('preview-panel');
+				const iframe = document.getElementById('preview-iframe');
+				
+				// باز کردن پنل
+				panel.classList.add('open');
+				
+				// تنظیم عرض اولیه (مهم!)
+				panel.style.width = '400px'; // یا 500px بسته به طراحی شما
+				
+				// ایجاد Blob و بارگذاری
+				const blob = new Blob([`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'">`+htmlCode], { type: 'text/html' });
+				const url = URL.createObjectURL(blob);
+				iframe.src = url;
+				
+				iframe.onload = () => {
+					URL.revokeObjectURL(url);
+				};
+			}
+            
+            setupPreviewResize() {
+				const panel = document.getElementById('preview-panel');
+				const handle = document.getElementById('preview-resize-handle');
+				let isResizing = false;
+				let startX, startWidth;
+			
+				const startResize = (e) => {
+					if (e.button !== 0) return; // فقط کلیک چپ
+			
+					isResizing = true;
+					startX = e.clientX;
+					startWidth = panel.offsetWidth;
+					panel.classList.add('resizing');
+					document.body.style.cursor = 'ew-resize';
+					document.body.style.userSelect = 'none';
+			
+					// اضافه کردن event listeners به document
+					document.addEventListener('pointermove', doResize);
+					document.addEventListener('pointerup', stopResize);
+			
+					e.preventDefault();
+				};
+			
+				const doResize = (e) => {
+					if (!isResizing) return;
+			
+					const diff = startX - e.clientX;
+					let newWidth = startWidth + diff;
+			
+					// محدودیت عرض
+					const minWidth = 0;
+					const maxWidth = Math.min(800, window.innerWidth * 0.6);
+					newWidth = Math.max(minWidth, Math.min(maxWidth, newWidth));
+			
+					panel.style.width = `${newWidth}px`;
+				};
+			
+				const stopResize = () => {
+					if (!isResizing) return;
+			
+					isResizing = false;
+					panel.classList.remove('resizing');
+					document.body.style.cursor = '';
+					document.body.style.userSelect = '';
+			
+					// حذف event listeners از document
+					document.removeEventListener('pointermove', doResize);
+					document.removeEventListener('pointerup', stopResize);
+				};
+			
+				// فقط event listener برای شروع کشیدن
+				handle.addEventListener('pointerdown', startResize);
+			}
+        }
+
+        // راه‌اندازی چت
+        document.addEventListener('DOMContentLoaded', () => {
+            new MaghrebiGPT();
+        });
+    </script>
+</body>
+</html>
